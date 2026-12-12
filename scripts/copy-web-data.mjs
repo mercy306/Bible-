@@ -17,7 +17,9 @@ if (!existsSync(path.join(ROOT, 'dist', 'index.html'))) {
 }
 
 if (!existsSync(DATA)) {
-  throw new Error('The data/ directory is missing.')
+  throw new Error(
+    'The data/ directory is missing. Web/Vercel deployments need bundled data (copy it into this workspace or deploy from a machine that has data/).',
+  )
 }
 
 await mkdir(OUT, { recursive: true })
