@@ -3,8 +3,6 @@ import { useReadingPlan } from '../readingPlan'
 import {
   ACCENTS,
   FONTS,
-  FONT_WEIGHTS,
-  LEADING_RANGE,
   PARAGRAPH_RANGE,
   SIZE_RANGE,
   THEMES,
@@ -35,6 +33,150 @@ interface Props {
 }
 
 type Tab = 'look' | 'tools'
+
+/**
+ * Reading Preferences — one compact, expandable card holding the reading
+ * controls (font size, verse spacing, verse numbers, typeface).
+ */
+function ReadingPreferences({
+  prefs,
+  setPref,
+  isEn,
+}: {
+  prefs: Prefs
+  setPref: <K extends keyof Prefs>(key: K, value: Prefs[K]) => void
+  isEn: boolean
+}) {
+  const [expanded, setExpanded] = useState(false)
+
+  return (
+    <div
+      className="rpcard"
+      role="region"
+      aria-label={isEn ? 'Reading Preferences' : 'የማንበብ ምርጫዎች'}
+    >
+      <button
+        type="button"
+        className={`rpcard__header ${expanded ? 'is-expanded' : ''}`}
+        onClick={() => setExpanded((v) => !v)}
+        aria-expanded={expanded}
+      >
+        <span className="rpcard__headLeft">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
+          </svg>
+          <span className="rpcard__title">
+            {isEn ? 'Reading Preferences' : 'የማንበብ ምርጫዎች'}
+          </span>
+        </span>
+        <span className="rpcard__subtitle">
+          {isEn ? 'Customize your reading experience' : 'የንባብ ተሞክሮዎን ያስተካክሉ'}
+        </span>
+        <svg
+          viewBox="0 0 24 24"
+          width="15"
+          height="15"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className={`rpcard__chev ${expanded ? 'is-open' : ''}`}
+        >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+
+      {expanded && (
+        <div className="rpcard__body">
+          <div className="compactSliderCard">
+            <span className="compactSliderCard__label">
+              🔤 {isEn ? 'Font Size' : 'የፊደል መጠን'}
+            </span>
+            <div className="compactSliderCard__controls">
+              <input
+                type="range"
+                className="slider"
+                min={SIZE_RANGE.min}
+                max={SIZE_RANGE.max}
+                step={SIZE_RANGE.step}
+                value={prefs.sizePx}
+                onChange={(e) => setPref('sizePx', Number(e.target.value))}
+                aria-label={isEn ? 'Font Size' : 'የፊደል መጠን'}
+              />
+              <span className="compactSliderCard__badge">{prefs.sizePx}px</span>
+            </div>
+          </div>
+
+          <div className="compactSliderCard">
+            <span className="compactSliderCard__label">
+              ↕️ {isEn ? 'Verse Spacing' : 'የጥቅስ ክፍተት'}
+            </span>
+            <div className="compactSliderCard__controls">
+              <input
+                type="range"
+                className="slider"
+                min={PARAGRAPH_RANGE.min}
+                max={PARAGRAPH_RANGE.max}
+                step={PARAGRAPH_RANGE.step}
+                value={prefs.paragraphGap}
+                onChange={(e) => setPref('paragraphGap', Number(e.target.value))}
+                aria-label={isEn ? 'Verse Spacing' : 'የጥቅስ ክፍተት'}
+              />
+              <span className="compactSliderCard__badge">{prefs.paragraphGap}px</span>
+            </div>
+          </div>
+
+          <div className="toggleCard">
+            <span className="toggleCard__label">
+              #️⃣ {isEn ? 'Verse Numbers' : 'የጥቅስ ቁጥሮች'}
+            </span>
+            <div className="segbar segbar--tiny" role="group" aria-label={isEn ? 'Verse Numbers' : 'የጥቅስ ቁጥሮች'}>
+              <button
+                type="button"
+                className={`segbar__btn ${!prefs.verseNumbers ? 'is-active' : ''}`}
+                onClick={() => setPref('verseNumbers', false)}
+                aria-pressed={!prefs.verseNumbers}
+              >
+                {isEn ? 'Hide' : 'ደብቅ'}
+              </button>
+              <button
+                type="button"
+                className={`segbar__btn ${prefs.verseNumbers ? 'is-active' : ''}`}
+                onClick={() => setPref('verseNumbers', true)}
+                aria-pressed={prefs.verseNumbers}
+              >
+                {isEn ? 'Show' : 'አሳይ'}
+              </button>
+            </div>
+          </div>
+
+          <div className="toggleCard">
+            <span className="toggleCard__label">
+              🖋️ {isEn ? 'Sacred Typeface' : 'የፊደል ቅርጽ'}
+            </span>
+            <div className="segbar segbar--tiny" role="group" aria-label={isEn ? 'Typeface' : 'የፊደል ቅርጽ'}>
+              {FONTS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`segbar__btn ${prefs.font === item.id ? 'is-active' : ''}`}
+                  onClick={() => setPref('font', item.id)}
+                  aria-pressed={prefs.font === item.id}
+                  data-font={item.id}
+                  title={item.note}
+                >
+                  {isEn ? item.label : item.am}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
 
 /**
  * Settings & Appearance Body:
@@ -201,113 +343,8 @@ export default function MoreSheetBody({
             </div>
           </div>
 
-          {/* Section 3: Text & Reading Comfort */}
-          <span className="toolsSectionLabel">
-            {isEn ? 'Reading Comfort' : 'የንባብ ማስተካከያ'}
-          </span>
-
-          {/* Font Size Slider Card */}
-          <div className="compactSliderCard">
-            <span className="compactSliderCard__label">🔤 {isEn ? 'Font Size' : 'የፊደል መጠን'}</span>
-            <div className="compactSliderCard__controls">
-              <input
-                type="range"
-                className="slider"
-                min={SIZE_RANGE.min}
-                max={SIZE_RANGE.max}
-                step={SIZE_RANGE.step}
-                value={prefs.sizePx}
-                onChange={(e) => setPref('sizePx', Number(e.target.value))}
-                aria-label={isEn ? 'Font Size' : 'የፊደል መጠን'}
-              />
-              <span className="compactSliderCard__badge">{prefs.sizePx}px</span>
-            </div>
-          </div>
-
-          {/* Verse Spacing Slider Card */}
-          <div className="compactSliderCard">
-            <span className="compactSliderCard__label">↕️ {isEn ? 'Verse Gap' : 'የጥቅስ ክፍተት'}</span>
-            <div className="compactSliderCard__controls">
-              <input
-                type="range"
-                className="slider"
-                min={PARAGRAPH_RANGE.min}
-                max={PARAGRAPH_RANGE.max}
-                step={PARAGRAPH_RANGE.step}
-                value={prefs.paragraphGap}
-                onChange={(e) => setPref('paragraphGap', Number(e.target.value))}
-                aria-label={isEn ? 'Verse Gap' : 'የጥቅስ ክፍተት'}
-              />
-              <span className="compactSliderCard__badge">{prefs.paragraphGap}px</span>
-            </div>
-          </div>
-
-          {/* Line Height Slider Card */}
-          <div className="compactSliderCard">
-            <span className="compactSliderCard__label">📏 {isEn ? 'Line Spacing' : 'የመስመር ክፍተት'}</span>
-            <div className="compactSliderCard__controls">
-              <input
-                type="range"
-                className="slider"
-                min={LEADING_RANGE.min}
-                max={LEADING_RANGE.max}
-                step={LEADING_RANGE.step}
-                value={prefs.leading || 1.85}
-                onChange={(e) => setPref('leading', Number(e.target.value))}
-                aria-label={isEn ? 'Line Spacing' : 'የመስመር ክፍተት'}
-              />
-              <span className="compactSliderCard__badge">{(prefs.leading || 1.85).toFixed(2)}</span>
-            </div>
-          </div>
-
-          {/* Font Weight Toggle */}
-          <div className="toggleCard" style={{ marginTop: '8px' }}>
-            <span className="toggleCard__label">💪 {isEn ? 'Weight' : 'ውፍረት'}</span>
-            <div className="segbar segbar--tiny" role="group" aria-label={isEn ? 'Font Weight' : 'የፊደል ውፍረት'}>
-              {FONT_WEIGHTS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`segbar__btn ${(prefs.fontWeight || 'normal') === item.id ? 'is-active' : ''}`}
-                  onClick={() => setPref('fontWeight', item.id)}
-                >
-                  {isEn ? item.label : item.am}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Typeface Selection Card */}
-          <div className="toggleCard" style={{ marginTop: '8px' }}>
-            <span className="toggleCard__label">🖋️ {isEn ? 'Typeface' : 'የፊደል ቅርጽ'}</span>
-            <div className="segbar segbar--tiny" role="group" aria-label={isEn ? 'Typeface' : 'የፊደል ቅርጽ'}>
-              {FONTS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`segbar__btn ${prefs.font === item.id ? 'is-active' : ''}`}
-                  onClick={() => setPref('font', item.id)}
-                  title={item.note}
-                >
-                  {isEn ? item.label : item.am}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Live Scripture Font Preview Card */}
-          <div className="fontPreviewCard">
-            <div className="fontPreviewCard__meta">
-              <span className="fontPreviewCard__title">
-                {FONTS.find((f) => f.id === prefs.font)?.am || 'ቅርጽ'} · {prefs.sizePx}px · {prefs.fontWeight === 'bold' ? (isEn ? 'Bold' : 'ደማቅ') : (isEn ? 'Regular' : 'መደበኛ')}
-              </span>
-            </div>
-            <p className="fontPreviewCard__sample">
-              {isEn
-                ? "In the beginning was the Word, and the Word was with God, and the Word was God."
-                : "በመጀመሪያ ቃል ነበረ፥ ቃልም በእግዚአብሔር ዘንድ ነበረ፥ ቃልም እግዚአብሔር ነበረ።"}
-            </p>
-          </div>
+          {/* Section 3: Reading Preferences (expandable) */}
+          <ReadingPreferences prefs={prefs} setPref={setPref} isEn={isEn} />
         </div>
       )}
 

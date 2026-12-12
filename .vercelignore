@@ -1,0 +1,8 @@
+# Build output is recreated by Vercel from source.
+dist
+# Android artifacts are not part of the web deployment.
+android
+# Scratch and diagnostic files.
+.tmp-offline-check
+*.log
+current_*.png

@@ -673,6 +673,13 @@ export function installOfflineApi() {
     if (!res.ok && (res.status === 502 || res.status === 503 || res.status === 504)) {
       throw new Error(`Server unavailable (${res.status})`)
     }
+    // A static host such as Vercel may rewrite /api/... to index.html. That
+    // arrives as a successful HTML response, so it must be rejected here or
+    // the caller fails while parsing the app shell as JSON.
+    const type = res.headers.get('content-type') ?? ''
+    if (!type.toLowerCase().includes('application/json')) {
+      throw new Error(`API returned ${type || 'a non-JSON response'}`)
+    }
     return res
   }
 

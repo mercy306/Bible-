@@ -9,7 +9,7 @@
     "translate:guide": "node scripts/translate-guide.mjs",
     "dev": "concurrently -k -n api,web -c yellow,cyan \"node server/index.mjs\" \"vite\"",
     "dev:web": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/copy-web-data.mjs",
     "build:offline-test": "node scripts/build-offline-test.mjs",
     "typecheck": "tsc -b --pretty",
     "preview": "vite preview",
